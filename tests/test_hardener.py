@@ -7,7 +7,14 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from harden_brave import add_domain, apply_hardening, extract_strict_domains, verify_hardening
+from harden_brave import (
+    DEFAULT_FILTERS_PATH,
+    add_domain,
+    apply_hardening,
+    extract_strict_domains,
+    load_filter_rules,
+    verify_hardening,
+)
 
 
 class TestBraveShieldHardener(unittest.TestCase):
@@ -57,6 +64,15 @@ class TestBraveShieldHardener(unittest.TestCase):
         self.assertFalse(add_domain("example.tv", filters_file))
         content = filters_file.read_text(encoding="utf-8")
         self.assertIn("example.tv##+js(nowoif)", content)
+
+    def test_production_ruleset_has_no_player_breaking_scriptlets(self) -> None:
+        rules = load_filter_rules(DEFAULT_FILTERS_PATH)
+        self.assertTrue(rules, "Production filter ruleset must not be empty")
+        for rule in rules:
+            self.assertNotIn("aopr", rule, f"aopr crashes video players: {rule}")
+            if rule.startswith("*##+js("):
+                for risky in ("|click|", "|track|", "|xyz|", "|top|", "|cfd|"):
+                    self.assertNotIn(risky, rule, f"Overly broad global token {risky} in {rule}")
 
 
 if __name__ == "__main__":
