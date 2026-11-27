@@ -3,6 +3,11 @@
   "name": "Brave Shield Pop-Under Killer",
   "version": "1.0.0",
   "description": "Automatically closes pop-under and ad tabs spawned by guarded streaming domains in <10ms.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
   "permissions": ["tabs", "webNavigation"],
   "background": {
     "service_worker": "background.js"
