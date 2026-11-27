@@ -130,31 +130,24 @@ def apply_hardening(
     ab = ls.setdefault("brave", {}).setdefault("ad_block", {})
     ab["developer_mode"] = True
 
-    existing_lines = [line.strip() for line in ab.get("custom_filters", "").splitlines() if line.strip()]
-    for rule in rules:
-        if rule not in existing_lines:
-            existing_lines.append(rule)
-    ab["custom_filters"] = "\n".join(existing_lines)
+    ab["custom_filters"] = "\n".join(rules)
 
     ls_bak = _write_json_with_backup(ls_path, ls)
     return {"preferences_backup": str(prefs_bak), "local_state_backup": str(ls_bak)}
 
 
 def add_domain(domain: str, filters_path: Path = DEFAULT_FILTERS_PATH) -> bool:
-    """Append strict anti-popunder rules for a new domain to filters/anti-popunder.txt."""
+    """Append safe anti-popunder rule for a new domain to filters/anti-popunder.txt."""
     clean = domain.strip().lower().removeprefix("https://").removeprefix("http://").split("/")[0]
     if not clean:
         raise ValueError("Domain cannot be empty")
     current = filters_path.read_text(encoding="utf-8")
-    new_rules = [f"{clean}##+js(nowoif)", f"{clean}##+js(aopr, window.open)"]
-    added = False
-    for rule in new_rules:
-        if rule not in current:
-            current = current.rstrip("\n") + "\n" + rule + "\n"
-            added = True
-    if added:
+    rule = f"{clean}##+js(nowoif)"
+    if rule not in current:
+        current = current.rstrip("\n") + "\n" + rule + "\n"
         filters_path.write_text(current, encoding="utf-8")
-    return added
+        return True
+    return False
 
 
 def _find_brave_exe() -> Path | None:

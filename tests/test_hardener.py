@@ -20,9 +20,8 @@ class TestBraveShieldHardener(unittest.TestCase):
         (self.profile_dir / "Preferences").write_text(json.dumps({}), encoding="utf-8")
         (self.user_data / "Local State").write_text(json.dumps({}), encoding="utf-8")
         self.rules = [
-            "*##+js(nowoif, /ad|pop/i)",
+            "*##+js(nowoif, /popunder|adsterra/i)",
             "koddo.to##+js(nowoif)",
-            "koddo.to##+js(aopr, window.open)",
         ]
 
     def tearDown(self) -> None:
@@ -58,7 +57,6 @@ class TestBraveShieldHardener(unittest.TestCase):
         self.assertFalse(add_domain("example.tv", filters_file))
         content = filters_file.read_text(encoding="utf-8")
         self.assertIn("example.tv##+js(nowoif)", content)
-        self.assertIn("example.tv##+js(aopr, window.open)", content)
 
 
 if __name__ == "__main__":
