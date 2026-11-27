@@ -1,12 +1,6 @@
 ! Title: Brave Shield Hardener — Anti-Popunder & Clickjacking Ruleset
-! Description: Safely defuses window.open() pop-unders without throwing exceptions that break video players.
+! Description: Blocks known pop-under ad networks without tampering with site-level window.open() checks.
 ! License: MIT
 
-! Global ad-network pop-under guard (narrowly targets known pop-under networks so video CDNs/players never break)
+! Target known pop-under ad networks only (preserves site-level video player integrity)
 *##+js(nowoif, /popunder|onclickads|juicyads|exoclick|trafficjunky|propellerads|adsterra|bet365|1xbet/i)
-
-! Safe domain-level window.open() defusal (returns null cleanly without crashing player JS)
-koddo.to##+js(nowoif)
-cine.su##+js(nowoif)
-watch.cinewave.qzz.io##+js(nowoif)
-v2.streameast.ga##+js(nowoif)

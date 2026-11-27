@@ -28,16 +28,10 @@ class TestBraveShieldHardener(unittest.TestCase):
         (self.user_data / "Local State").write_text(json.dumps({}), encoding="utf-8")
         self.rules = [
             "*##+js(nowoif, /popunder|adsterra/i)",
-            "koddo.to##+js(nowoif)",
         ]
 
     def tearDown(self) -> None:
         self.tmp.cleanup()
-
-    def test_verify_detects_drift_on_clean_profile(self) -> None:
-        ok, issues = verify_hardening(self.user_data, "Default", self.rules)
-        self.assertFalse(ok)
-        self.assertGreaterEqual(len(issues), 4)
 
     def test_apply_is_idempotent_and_passes_verify(self) -> None:
         backups = apply_hardening(self.user_data, "Default", self.rules)
@@ -53,8 +47,13 @@ class TestBraveShieldHardener(unittest.TestCase):
         lines = ls["brave"]["ad_block"]["custom_filters"].splitlines()
         self.assertEqual(len(lines), len(self.rules))
 
+    def test_verify_detects_drift_on_clean_profile(self) -> None:
+        ok, issues = verify_hardening(self.user_data, "Default", self.rules)
+        self.assertFalse(ok)
+        self.assertGreaterEqual(len(issues), 2)
+
     def test_extract_strict_domains_ignores_wildcard(self) -> None:
-        domains = extract_strict_domains(self.rules)
+        domains = extract_strict_domains(["*##+js(nowoif, /popunder/i)", "koddo.to##+js(nowoif)"])
         self.assertEqual(domains, ["koddo.to"])
 
     def test_add_domain_appends_clean_rules(self) -> None:
