@@ -21,6 +21,7 @@ DEFAULT_USER_DATA = (
 )
 
 DEFAULT_FILTERS_PATH = Path(__file__).resolve().parent / "filters" / "anti-popunder.txt"
+EXTENSION_DIR = Path(__file__).resolve().parent / "extension"
 
 BRAVE_EXE_CANDIDATES = [
     Path(os.environ.get("ProgramFiles", "")) / "BraveSoftware" / "Brave-Browser" / "Application" / "brave.exe",
@@ -183,7 +184,8 @@ def _restart_brave_safe(apply_fn) -> None:
     if was_running:
         exe = _find_brave_exe()
         if exe:
-            cmd_line = f'"{exe}" --restore-last-session'
+            ext_flag = f'--load-extension="{EXTENSION_DIR}"' if EXTENSION_DIR.exists() else ""
+            cmd_line = f'"{exe}" --restore-last-session {ext_flag}'.strip()
             ps_cmd = (
                 "Invoke-CimMethod -ClassName Win32_Process -MethodName Create "
                 f"-Arguments @{{ CommandLine = '{cmd_line}' }} | Out-Null"
