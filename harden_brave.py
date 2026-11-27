@@ -183,7 +183,12 @@ def _restart_brave_safe(apply_fn) -> None:
     if was_running:
         exe = _find_brave_exe()
         if exe:
-            subprocess.Popen([str(exe), "--restore-last-session"])
+            flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+            subprocess.Popen([str(exe), "--restore-last-session"], creationflags=flags, close_fds=True)
+            for _ in range(20):
+                if _is_brave_running():
+                    break
+                time.sleep(0.25)
 
 
 def main(argv: list[str] | None = None) -> int:
