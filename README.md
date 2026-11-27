@@ -1,36 +1,29 @@
-# Brave Shield Hardener
+# Brave Shield Hardener + Pop-Under Killer (MV3)
 
-Idempotent, zero-bloat Brave Browser hardening engine that eliminates `window.open()` pop-unders, clickjacking overlays, and third-party ad-iframe redirects on streaming and high-risk sites.
+Idempotent, zero-bloat Brave Browser hardening engine & Manifest V3 extension that eliminates `about:blank` / `window.open()` pop-under tabs and ad-iframe redirects without breaking video playback.
 
-## Why Default Ad-Blockers Miss Pop-Unders
-Streaming sites embed third-party video players inside `<iframe>` elements and attach `window.open()` listeners to invisible overlays. Because the user physically clicks "Play," Chromium treats the pop-up as user-initiated and allows it through standard blockers.
+## Architecture
+1. **Manifest V3 Pop-Under Killer (`extension/`):** Uses `chrome.tabs.onCreated` + `openerTabId` tracking to detect and close popup tabs spawned by guarded domains in `<10ms` while preserving focus on the active media tab. Unlike JS-injection blockers (`nowoif`/`aopr`), it never touches player scripts or triggers anti-adblock tamper checks.
+2. **Profile Hardening Engine (`harden_brave.py`):** Idempotent CLI (`--verify`, `--apply`, `--add-domain`) enforcing Brave `Preferences` & `Local State` (`developer_mode`, `custom_filters`, `.bak` backups) and relaunching Brave cleanly via WMI `Win32_Process.Create`.
+3. **Live Playwright Sandbox (`tests/test_extension_sandbox.py`):** Verifies end-to-end against live target pages that clicking triggers zero surviving popup tabs (`initial_pages=1, final_pages=1`).
 
-**Brave Shield Hardener** enforces three layers simultaneously:
-1. **Global & Per-Domain Pop-Up Blocking (`popups = 2`):** Blocks `window.open()` redirects across all top-level pages and embedded third-party iframes.
-2. **Scriptlet Injection (`nowoif`, `aopr`):** Defuses `window.open()` at the JavaScript runtime level via Brave's native `adblock-rust` engine (`brave.ad_block.custom_filters` + `developer_mode`).
-3. **Drift Protection:** Verifies profile integrity after browser updates and auto-reapplies with automatic `.bak` backups.
-
-## Usage
+## Quick Start
 
 ```powershell
-# Audit live Brave profile for configuration drift
-python harden_brave.py --verify
-
-# Apply hardening (safely closes Brave, backs up configs, applies rules, restores tabs)
-python harden_brave.py --apply
-
-# Add a new domain to the strict anti-popunder ruleset and apply
-python harden_brave.py --add-domain example.tv --apply
-
-# Install zero-bloat Windows logon drift check
-powershell -ExecutionPolicy Bypass -File install_guard.ps1
-```
-
-## Run Tests
-
-```powershell
+# Run unit tests
 python -m unittest discover -s tests -v
+
+# Run live Playwright sandbox verification
+python tests/test_extension_sandbox.py
+
+# Apply profile hardening & launch Brave with the MV3 extension
+python harden_brave.py --apply
 ```
+
+## Commercial & Distribution Fronts
+- **Chrome Web Store / Edge Add-ons:** Package `extension/` (ready in `v1.0.0` GitHub Release) as a lightweight, zero-telemetry anti-popunder extension (freemium model: free core domains, paid custom rule sync / team policy pack).
+- **B2B Browser Hardening / Managed Security:** Bundle `harden_brave.py` + MV3 extension into managed workstation hardening profiles for agencies and enterprise endpoints.
+- **Portfolio & Proof-of-Work:** [djjrip.github.io](https://djjrip.github.io) · [`anti-cheat-sdk`](https://github.com/djjrip/anti-cheat-sdk) · [`stripe-webhook-guard`](https://github.com/djjrip/stripe-webhook-guard)
 
 ---
-Built by **Jayson Quindao** ([djjrip.github.io](https://djjrip.github.io)) · Ecosystem: [`anti-cheat-sdk`](https://github.com/djjrip/anti-cheat-sdk) · [`stripe-webhook-guard`](https://github.com/djjrip/stripe-webhook-guard)
+Built by **Jayson Quindao** · [github.com/djjrip](https://github.com/djjrip)
