@@ -183,8 +183,19 @@ def _restart_brave_safe(apply_fn) -> None:
     if was_running:
         exe = _find_brave_exe()
         if exe:
-            flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
-            subprocess.Popen([str(exe), "--restore-last-session"], creationflags=flags, close_fds=True)
+            cmd_line = f'"{exe}" --restore-last-session'
+            ps_cmd = (
+                "Invoke-CimMethod -ClassName Win32_Process -MethodName Create "
+                f"-Arguments @{{ CommandLine = '{cmd_line}' }} | Out-Null"
+            )
+            res = subprocess.run(
+                ["powershell", "-NoProfile", "-Command", ps_cmd],
+                capture_output=True,
+                check=False,
+            )
+            if res.returncode != 0:
+                flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+                subprocess.Popen([str(exe), "--restore-last-session"], creationflags=flags, close_fds=True)
             for _ in range(20):
                 if _is_brave_running():
                     break
