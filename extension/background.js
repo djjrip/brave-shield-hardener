@@ -6,7 +6,7 @@ const GUARDED_HOSTS = new Set([
 ]);
 
 const ALLOWED_DESTINATIONS = ["discord.gg"];
-const tabHostMap = new Map();
+const tabInfoMap = new Map();
 
 function extractHost(url) {
   try {
@@ -31,32 +31,42 @@ function isAllowedDest(url) {
 
 chrome.tabs.query({}, (tabs) => {
   for (const t of tabs) {
-    if (t.id && t.url) tabHostMap.set(t.id, extractHost(t.url));
+    if (t.id && t.url) {
+      tabInfoMap.set(t.id, { host: extractHost(t.url), url: t.url });
+    }
   }
 });
 
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
   const url = changeInfo.url || tab.url;
   if (url) {
-    tabHostMap.set(tabId, extractHost(url));
+    tabInfoMap.set(tabId, { host: extractHost(url), url });
   }
 });
 
 chrome.tabs.onRemoved.addListener((tabId) => {
-  tabHostMap.delete(tabId);
+  tabInfoMap.delete(tabId);
 });
 
-chrome.tabs.onCreated.addListener((tab) => {
-  if (!tab.openerTabId) return;
-  const openerHost = tabHostMap.get(tab.openerTabId) || "";
-  if (!isGuardedHost(openerHost)) return;
+// Only fires when a webpage (window.open / <a target="_blank"> / iframe) spawns a new tab;
+// NEVER fires for user Ctrl+T, + button, bookmarks, or address-bar new tabs.
+chrome.webNavigation.onCreatedNavigationTarget.addListener((details) => {
+  const opener = tabInfoMap.get(details.sourceTabId);
+  if (!opener || !isGuardedHost(opener.host)) return;
 
-  const targetUrl = tab.pendingUrl || tab.url || "";
+  const targetUrl = details.url || "";
   if (isAllowedDest(targetUrl)) return;
 
-  chrome.tabs.remove(tab.id, () => {
+  const targetHost = extractHost(targetUrl);
+  const isBlankOrEmpty = !targetUrl || targetUrl === "about:blank";
+  const isSameUrlClone = targetUrl === opener.url;
+  const isExternalRedirect = Boolean(targetHost) && targetHost !== opener.host;
+
+  if (!isBlankOrEmpty && !isSameUrlClone && !isExternalRedirect) return;
+
+  chrome.tabs.remove(details.tabId, () => {
     void chrome.runtime.lastError;
-    chrome.tabs.update(tab.openerTabId, { active: true }, () => {
+    chrome.tabs.update(details.sourceTabId, { active: true }, () => {
       void chrome.runtime.lastError;
     });
   });

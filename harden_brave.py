@@ -172,10 +172,16 @@ def _restart_brave_safe(apply_fn) -> None:
     was_running = _is_brave_running()
     if was_running:
         subprocess.run(["taskkill", "/IM", "brave.exe"], capture_output=True, check=False)
-        for _ in range(25):
+        for _ in range(12):
             if not _is_brave_running():
                 break
             time.sleep(0.25)
+        if _is_brave_running():
+            subprocess.run(["taskkill", "/F", "/IM", "brave.exe"], capture_output=True, check=False)
+            for _ in range(12):
+                if not _is_brave_running():
+                    break
+                time.sleep(0.25)
         if _is_brave_running():
             raise RuntimeError("Brave did not exit cleanly; aborting to prevent profile overwrite.")
 
