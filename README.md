@@ -26,4 +26,4 @@ python harden_brave.py --apply
 - **Portfolio & Proof-of-Work:** [djjrip.github.io](https://djjrip.github.io) · [`anti-cheat-sdk`](https://github.com/djjrip/anti-cheat-sdk) · [`stripe-webhook-guard`](https://github.com/djjrip/stripe-webhook-guard)
 
 ---
-Built by **Jayson Quindao** · [github.com/djjrip](https://github.com/djjrip)
+Built by **Jayson Quindao** · [github.com/djjrip](https://github.com/djjrip) · [Hire / Consulting](https://djjrip.github.io/hire-now.html)
